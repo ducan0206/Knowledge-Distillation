@@ -198,35 +198,65 @@ def main():
 		dataset = dst.CIFAR100
 		mean = (0.5071, 0.4865, 0.4409)
 		std  = (0.2673, 0.2564, 0.2762)
+	elif args.data_name == 'plantdoc':
+		mean = (0.485, 0.456, 0.406)
+		std = (0.229, 0.224, 0.225)
+		num_classes = 38
 	else:
 		raise Exception('Invalid dataset name...')
 
-	train_transform = transforms.Compose([
-			transforms.Pad(4, padding_mode='reflect'),
-			transforms.RandomCrop(32),
+	if args.data_name == 'plantdoc':
+		train_transform = transforms.Compose([
+			transforms.Resize((256, 256)),
+			transforms.RandomCrop(224),
 			transforms.RandomHorizontalFlip(),
+			transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
 			transforms.ToTensor(),
 			transforms.Normalize(mean=mean,std=std)
 		])
-	test_transform = transforms.Compose([
-			transforms.CenterCrop(32),
+		test_transform = transforms.Compose([
+			transforms.Resize((256, 256)),
+			transforms.CenterCrop(224),
 			transforms.ToTensor(),
-			transforms.Normalize(mean=mean,std=std)
+			transforms.Normalize(mean=mean,std=std)	
 		])
+	else:
+		train_transform = transforms.Compose([
+				transforms.Pad(4, padding_mode='reflect'),
+				transforms.RandomCrop(32),
+				transforms.RandomHorizontalFlip(),
+				transforms.ToTensor(),
+				transforms.Normalize(mean=mean,std=std)
+			])
+		test_transform = transforms.Compose([
+				transforms.CenterCrop(32),
+				transforms.ToTensor(),
+				transforms.Normalize(mean=mean,std=std)
+			])
 
 	# define data loader
-	train_loader = torch.utils.data.DataLoader(
-			dataset(root      = args.img_root,
-					transform = train_transform,
-					train     = True,
-					download  = True),
-			batch_size=args.batch_size, shuffle=True, num_workers=4, pin_memory=True)
-	test_loader = torch.utils.data.DataLoader(
-			dataset(root      = args.img_root,
-					transform = test_transform,
-					train     = False,
-					download  = True),
-			batch_size=args.batch_size, shuffle=False, num_workers=4, pin_memory=True)
+	if args.data_name == 'plantdoc':
+		train_dir = os.path.join(args.img_root, 'train')
+		test_dir = os.path.join(args.img_root, 'test')
+
+		train_dataset = dst.ImageFolder(root=train_dir, transform=train_transform)
+		test_dataset = dst.ImageFolder(root=test_dir, transform=test_transform)
+
+		train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True, num_workers=4, pin_memory=True)
+		test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=args.batch_size, shuffle=False, num_workers=4, pin_memory=True)
+	else:
+		train_loader = torch.utils.data.DataLoader(
+				dataset(root      = args.img_root,
+						transform = train_transform,
+						train     = True,
+						download  = True),
+				batch_size=args.batch_size, shuffle=True, num_workers=4, pin_memory=True)
+		test_loader = torch.utils.data.DataLoader(
+				dataset(root      = args.img_root,
+						transform = test_transform,
+						train     = False,
+						download  = True),
+				batch_size=args.batch_size, shuffle=False, num_workers=4, pin_memory=True)
 
 	# warp nets and criterions for train and test
 	nets = {'snet':snet, 'tnet':tnet}

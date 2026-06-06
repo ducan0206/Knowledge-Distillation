@@ -7,7 +7,10 @@ from .pkt import PKTCosSim
 from .fsp import FSP
 from .ft import FT
 from .dml import DML
-from .kdsvd import KDSVD
+
+# When we use SoftTarget, we do not need to use KDSVD (this algorithm was proposed by the authors but they did defineed it)
+# from .kdsvd import KDSVD 
+
 from .rkd import RKD
 from .ab import AB
 from .sp import SP

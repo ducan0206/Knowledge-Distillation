@@ -73,7 +73,8 @@ class resnet20(nn.Module):
 		self.res2 = self.make_layer(resblock, 3, 16, 32)
 		self.res3 = self.make_layer(resblock, 3, 32, 64)
 
-		self.avgpool = nn.AvgPool2d(8)
+		# self.avgpool = nn.AvgPool2d(8)
+		self.avgpool = nn.AdaptiveAvgPool2d((1, 1))
 		self.fc      = nn.Linear(64, num_class)
 
 		for m in self.modules():
@@ -133,7 +134,8 @@ class resnet110(nn.Module):
 		self.res2 = self.make_layer(resblock, 18, 16, 32)
 		self.res3 = self.make_layer(resblock, 18, 32, 64)
 
-		self.avgpool = nn.AvgPool2d(8)
+		# self.avgpool = nn.AvgPool2d(8)
+		self.avgpool = nn.AdaptiveAvgPool2d((1, 1))
 		self.fc      = nn.Linear(64, num_class)
 
 		for m in self.modules():
